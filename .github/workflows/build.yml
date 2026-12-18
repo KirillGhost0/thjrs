@@ -1,0 +1,49 @@
+name: Build Construct for Space 3.0.0 (Forge 1.20.1)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Prepare isolated source directory
+        run: |
+          mkdir cfs-build
+          if [ -f Construct-for-Space-1.20.1-v3.0.0-SOURCE.zip ]; then
+            unzip -oq Construct-for-Space-1.20.1-v3.0.0-SOURCE.zip -d cfs-build
+          else
+            cp -a build.gradle settings.gradle gradle.properties src packaging tests cfs-build/
+          fi
+          test -f cfs-build/src/main/resources/META-INF/mods.toml
+      - name: Inventory regression tests
+        working-directory: cfs-build
+        run: |
+          mkdir -p /tmp/cfs-tests
+          javac --release 17 -d /tmp/cfs-tests src/main/java/com/constructforspace/InventoryFill.java tests/InventoryFillTest.java
+          java -cp /tmp/cfs-tests com.constructforspace.InventoryFillTest
+      - name: Compile and reobfuscate
+        working-directory: cfs-build
+        run: gradle --no-daemon --stacktrace clean build
+      - name: Verify mod and bundle full CurseForge profile
+        working-directory: cfs-build
+        run: python3 packaging/bundle.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Construct-for-Space-1.20.1-3.0.0-JAR
+          path: cfs-build/build/libs/construct-for-space-1.20.1-3.0.0.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Create-Nichirin-Dragons-v0.3.0-CurseForge
+          path: cfs-build/build/Create_Nichirin_Dragons_1.20.1_v0.3.0-alpha_CurseForge.zip
+          if-no-files-found: error
