@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="constructforspace"
+version="3.0.0"
+displayName="Construct for Space"
+authors="Construct for Space project"
+description='''Stick + Alt+F: item catalog, inventory duplication and regeneration. Server-authorized actions, no commands required.'''
+[[dependencies.constructforspace]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.20,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.constructforspace]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
